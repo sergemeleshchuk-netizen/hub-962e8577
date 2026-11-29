@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cat Hotel — prototype</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+ <div id="app">
+  <canvas id="world" width="1080" height="1920"></canvas>
+  <div id="fx"></div>
+
+  <!-- top HUD -->
+  <div id="hud-top">
+   <button class="hotelcard" data-open="map">
+    <div class="shield"><small>Hotel</small><b id="locNum">1</b></div>
+    <div class="hc-body"><div class="hc-name" id="hcName">Cat Motel</div>
+     <div class="hc-stars" id="hcStars"><i>★</i><i>★</i><i>★</i><i>★</i></div>
+     <div class="hc-bar"><i id="progFill"></i><span id="progTxt">0%</span></div></div>
+   </button>
+   <div class="money">
+    <div class="cpill coinpill"><img src="assets/u_coin.png"><span id="coins">0</span><b class="plus" data-open="paw">+</b></div>
+    <div class="income" id="incomeTag"><span id="incomePct">100%</span></div>
+    <div class="cpill gempill"><img src="assets/u_gem.png"><span id="gems">0</span><b class="plus" data-open="paw">+</b></div>
+   </div>
+   <button class="roundbtn" id="btnDaily" data-open="daily"><img src="assets/u_cal.png"><i class="dot" id="dailyDot">!</i></button>
+  </div>
+  <div id="tasks"><div class="tk-h">Current Task <span>🐾</span></div><div class="tk-row"><i id="tkBox"></i><span id="tkText">Serve 10 guests</span></div><div class="tk-foot"><div class="tk-bar"><i id="tkFill"></i></div><button id="tkClaim" class="hidden"><img src="assets/u_gem.png"><b id="tkRew">10</b></button></div></div>
+  <div id="boostTag" class="hidden"><b>x2</b><span id="boostTime">10:00</span></div>
+  <button id="btnFree" class="hidden"><i class="adtag">▶ AD</i><small>FREE COINS</small><span><img src="assets/u_coin.png"><em id="freeAmt">+0</em></span></button>
+  <div id="locTitle"></div>
+
+  <!-- upgrade popup (anchored) -->
+  <div id="upg" class="hidden">
+   <div class="ears"></div>
+   <div class="upg-h"><div id="upgLvl">Level 1</div><div id="upgDish">Sandwich</div></div>
+   <div class="stars" id="upgStars"></div>
+   <div class="bar"><i id="upgBar"></i><span>+1</span></div>
+   <div class="chips"><span><img id="upgIco" src="assets/i_sandwich.png"><b id="upgProfit">1</b></span><span>⏱<b id="upgTime">1.5s</b></span></div>
+   <button class="green big" id="upgBuy"><img src="assets/u_coin.png"><b id="upgCost">10</b></button>
+   <div class="hint" id="upgHint"></div>
+  </div>
+
+  <!-- bottom bar -->
+  <div id="hud-bot">
+   <div id="botBtns">
+    <button class="tab-btn t-orange" id="btnMap" data-open="map"><img src="assets/u_tab_house.png" id="mapIco"><span>Hotel</span></button>
+    <button class="tab-btn t-teal" data-open="paw"><img src="assets/u_tab_paw.png"><span>Shop</span></button>
+    <button class="tab-btn t-gold" id="btnBoost"><img src="assets/u_coin.png"><span id="boostLbl">x2 Boost</span><i class="dot hidden" id="boostDot">!</i></button>
+    <button class="tab-btn t-peach" data-open="manage"><img src="assets/u_tab_wrench.png"><span>Upgrades</span><i class="dot hidden" id="manDot">!</i></button>
+    <button class="nextday hidden" id="btnNext"><b>▶</b> Next Hotel</button>
+   </div>
+  </div>
+
+  <!-- modal layer -->
+  <div id="modal" class="hidden">
+   <div id="kitty" class="hidden"><img src="assets/kitty.png"><div class="kbar"><i id="kittyFill"></i></div><div class="kgem"><img src="assets/u_gem.png"><b id="kittyGems">0</b></div><p>Upgrade to fill Kitty Bank with gems!</p></div>
+   <div class="card" id="card">
+    <div class="tab" id="cardTitle">Manage Eatery</div>
+    <button class="x" id="cardX">✕</button>
+    <div class="body" id="cardBody"></div>
+   </div>
+  </div>
+
+  <!-- map screen -->
+  <div id="map" class="hidden">
+   <div class="ribbon"><b>1. Pawville</b><span id="mapProg">1/7</span></div>
+   <div id="mapList"></div>
+   <button class="back" id="mapBack">‹</button>
+  </div>
+
+  <!-- celebration -->
+  <div id="celebrate" class="hidden">
+   <div class="rays"></div>
+   <h1 id="celTitle">Grand Opening!</h1>
+   <img id="celImg" src="assets/card_h1.jpg">
+   <p id="celSub"></p>
+   <button class="green big" id="celBtn">Let's go!</button>
+  </div>
+
+  <div id="tut" class="hidden"><div id="tutRing"></div><img id="tutPaw" src="assets/st_paw.png"><div id="tutText"></div></div>
+  <div id="toast"></div>
+  <div id="splash"><img src="assets/splash.jpg"><div class="logo">Cat Hotel</div><div class="tap">Tap to start</div></div>
+ </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
