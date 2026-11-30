@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Raccoon Inn — прототип «Гоблины»</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{ --ink:#5a4634; --green:#8fd35a; --green-d:#5fa83a; --red:#f0563f; }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none;}
+  html,body{margin:0;height:100%;background:#2b2520;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);font-family:'Nunito',system-ui,-apple-system,sans-serif;color:var(--ink);}
+  #stage{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0;background:#e9e3d9;overflow:hidden;}
+  canvas#game{position:absolute;left:0;top:0;width:540px;height:960px;display:block;touch-action:none;}
+  .overlay{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(40,30,20,.35);backdrop-filter:blur(2px);}
+  .overlay.show{display:flex;}
+  .sheet{width:520px;max-height:72%;background:#fff8ec;border:4px solid #d9c9a8;border-bottom:0;border-radius:28px 28px 0 0;padding:14px 16px 24px;box-shadow:0 -10px 30px rgba(0,0,0,.25);transform:translateY(40px);opacity:0;transition:transform .32s cubic-bezier(.2,.9,.25,1.15),opacity .22s ease-out;overflow:auto;}
+  .overlay.show .sheet{transform:translateY(0);opacity:1;}
+  h2{margin:0 0 6px;font-size:24px;text-align:center;letter-spacing:.2px;}
+  .sub{text-align:center;font-size:13px;opacity:.75;margin-bottom:10px;}
+  .row{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid #ead9b8;border-radius:18px;padding:10px 12px;margin:8px 0;transition:transform .18s cubic-bezier(.2,.9,.25,1.2);text-align:left;}
+  .row .ic{width:50px;height:50px;border-radius:14px;background:#f3e8d2;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none;}
+  .row .t{flex:1;min-width:0;}
+  .row .t b{display:block;font-size:15px;}
+  .row .t span{font-size:12px;opacity:.75;}
+  .row .bts{display:flex;flex-direction:column;gap:6px;}
+  .bar{height:8px;background:#eee3d0;border-radius:6px;overflow:hidden;margin-top:4px;} .bar div{height:100%;background:var(--green);}
+  .btn{border:0;border-radius:14px;padding:10px 14px;font:800 15px/1 'Nunito',sans-serif;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--green-d);cursor:pointer;transition:transform .08s ease-out,box-shadow .08s ease-out,filter .2s;white-space:nowrap;}
+  .btn.sm{padding:7px 10px;font-size:13px;}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d);}
+  .btn.off{background:#c9c1b4;box-shadow:0 4px 0 #a39a8c;filter:saturate(.6);}
+  .btn.red{background:var(--red);box-shadow:0 4px 0 #b83a28;}
+  .btn.blue{background:#5ab7f0;box-shadow:0 4px 0 #3a86b8;}
+  .close{position:absolute;right:18px;top:12px;width:40px;height:40px;border-radius:50%;border:3px solid #ead9b8;background:#fff;font:900 20px 'Nunito';color:var(--ink);cursor:pointer;}
+  .center{align-items:center;}
+  .card{width:470px;max-height:86%;overflow:auto;background:#fff8ec;border:4px solid #d9c9a8;border-radius:28px;padding:22px 18px;text-align:center;transform:scale(.92);opacity:0;transition:transform .34s cubic-bezier(.2,.9,.25,1.25),opacity .2s;}
+  .overlay.show .card{transform:scale(1);opacity:1;}
+  .card .big{font-size:34px;margin:8px 0 14px;}
+  .card p{margin:6px 0 12px;font-size:15px;opacity:.85;}
+  .chests{display:flex;gap:8px;justify-content:center;margin:6px 0 12px;}
+  .chest{flex:1;background:#fff;border:3px solid #ead9b8;border-radius:16px;padding:8px 4px;font-size:12px;display:flex;flex-direction:column;gap:4px;align-items:center;}
+  .chest div{font-size:28px;} .chest.got{opacity:.6;}
+  .hats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px;}
+  .hat{background:#fff;border:3px solid #ead9b8;border-radius:16px;padding:8px 4px;font-size:10.5px;display:flex;flex-direction:column;gap:2px;align-items:center;}
+  .hat .e{font-size:30px;} .hat.no{opacity:.4;filter:grayscale(1);}
+  .gups{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 10px;}
+  .gcell{background:#fff;border:3px solid #ead9b8;border-radius:16px;padding:8px 4px;font-size:10.5px;display:flex;flex-direction:column;gap:3px;align-items:center;min-height:118px;justify-content:center;}
+  .gcell .e{font-size:28px;} .gcell.lock{opacity:.45;} .gcell.cur{border-color:#f5c542;background:#fff8e0;} .gcell.got{opacity:.55;}
+  .row.lock{opacity:.5;}
+  .bar.big{height:14px;margin:0 20px 16px;}
+  .adbar{height:10px;background:#eee3d0;border-radius:6px;overflow:hidden;margin:0 20px;} .adbar div{height:100%;width:0;background:#5ab7f0;animation:ad .9s linear forwards;}
+  @keyframes ad{to{width:100%}}
+  @media (prefers-reduced-motion: reduce){ .sheet,.card,.btn,.row{transition:none !important;} .adbar div{animation-duration:.01s;} }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="540" height="960"></canvas>
+  <div class="overlay" id="hotelOverlay">
+    <div class="sheet" style="position:relative">
+      <button class="close" data-close="hotelOverlay">✕</button>
+      <h2 id="luTitle">Управление отелем</h2>
+      <div class="sub" id="luProgress"></div>
+      <div id="luList"></div>
+    </div>
+  </div>
+  <div class="overlay center" id="modal"><div class="card"></div></div>
+</div>
+<script src="balance.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
