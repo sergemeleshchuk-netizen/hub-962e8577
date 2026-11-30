@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f6e7c9">
+<title>Goblin Inn — Build D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="world"></canvas>
+<div id="gen-buttons"></div>
+
+<header id="hud">
+  <div class="hud-row">
+    <div id="profile" class="profile">
+      <div class="avatar"><img src="assets/capy_manager.png" alt=""></div>
+      <div class="level"><span>Level</span><b id="lvl">1</b></div>
+      <div class="pinfo">
+        <div class="pname"><span id="hotel-name">Golden Inn</span><span class="pstars" id="pstars"></span></div>
+        <div class="xp"><i id="xp"></i><span id="xp-label">0 / 175 XP</span></div>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div id="coin-pill" class="pill coins"><img class="pi" src="assets/ui_coin.png" alt=""><b id="coins">40</b><button class="plus" id="btn-boost-top">+</button></div>
+      <div id="gem-pill" class="pill gems"><img class="pi" src="assets/ui_gem.png" alt=""><b id="gems">0</b><span class="plus">+</span></div>
+    </div>
+  </div>
+  <div class="hud-row2">
+    <div id="mult" class="mult">100%</div>
+    <button id="btn-settings" class="gear" aria-label="settings"><img src="assets/ui_gear.png" alt=""></button>
+  </div>
+</header>
+<div id="hint" class="hint"></div>
+
+<!-- station card -->
+<div id="card" class="card"><button class="card-close">✕</button><div class="card-body"></div></div>
+
+<!-- bottom bar: Hotel · Services · Upgrades · Statistics -->
+<footer id="bottom">
+  <div class="progress"><div class="pbar"><i id="prog"></i></div><span id="prog-label">1: Golden Inn</span></div>
+  <nav class="tabs">
+    <button id="tab-rooms" class="tab" data-mode="rooms" data-img="hotel"><i class="tab-img"></i><span>Отель</span></button>
+    <button id="tab-manage" class="tab" data-mode="manage" data-img="services"><i id="badge-manage" class="badge-dot"><img src="assets/ui_alert.png" alt=""></i><i class="tab-img"></i><span>Сервисы</span></button>
+    <button id="tab-perks" class="tab" data-mode="perks" data-img="upgrades"><i id="badge-perks" class="badge-dot"><img src="assets/ui_alert.png" alt=""></i><i class="tab-img"></i><span>Улучшения</span></button>
+    <button id="tab-chain" class="tab" data-mode="chain" data-img="stats"><i class="tab-img"></i><span>Статистика</span></button>
+  </nav>
+</footer>
+
+<div id="backdrop"></div>
+<section id="sheet"><div id="sheet-handle"><i></i></div><button id="sheet-close" aria-label="close">✕</button><div id="sheet-body"></div></section>
+<div id="modal" class="modal"></div>
+
+<aside id="dev">
+  <div class="dev-head"><b>Dev</b><button id="dev-close">✕</button></div>
+  <div class="dev-grid"><button data-d="reset">Reset</button><button data-d="coins">+5000 / +50💎</button><button data-d="unlock">Unlock all</button><button data-d="early">Early</button><button data-d="adv">Advanced</button></div>
+  <div class="dev-row"><span>Speed</span><button data-sp="1" class="on">x1</button><button data-sp="2">x2</button><button data-sp="5">x5</button></div>
+  <div class="dev-row"><span>Guests</span><input id="dev-rate" type="range" min="0.3" max="3" step="0.1" value="1"><b id="dev-rate-v">x1</b></div>
+  <div class="dev-row"><label><input type="checkbox" id="dev-q"> queues</label><label><input type="checkbox" id="dev-p"> paths</label></div>
+</aside>
+
+<div id="loader"><div class="loader-card"><div class="loader-title">Goblin Inn</div><div class="loader-bar"><i id="loader-bar"></i></div></div></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/assets.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
