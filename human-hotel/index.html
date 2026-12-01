@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Human Hotel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"><div id="app">
+ <canvas id="world" width="1080" height="1920"></canvas>
+ <div id="fx"></div>
+
+ <div id="hud-top">
+  <button class="hotelcard" data-open="stats">
+   <div class="shield"><small>Hotel</small><b>7</b></div>
+   <div class="hc-body"><div class="hc-name">Human Hotel</div>
+    <div class="hc-stars" id="hcStars"></div>
+    <div class="hc-bar"><i id="progFill"></i><span id="progTxt">0/116</span></div></div>
+  </button>
+  <div class="money">
+   <div class="cpill"><img src="assets/u_coin.png"><span id="coins">0</span></div>
+   <div class="income"><span id="ips">0/s</span></div>
+   <div class="cpill"><img src="assets/u_gem.png"><span id="gems">0</span></div>
+  </div>
+  <button class="roundbtn" data-open="debug"><img src="assets/u_gear.png"></button>
+ </div>
+ <div id="boostTag" class="hidden"><b>x2</b><span id="boostTime"></span></div>
+
+ <div id="upg" class="hidden">
+  <div class="ears"></div>
+  <div class="upg-h"><div id="upgLvl">Level 1</div><div id="upgName"></div></div>
+  <div class="stars" id="upgStars"></div>
+  <div class="bar"><i id="upgBar"></i><span id="upgBarTxt">+1</span></div>
+  <div class="chips"><span><img src="assets/u_coin.png"><b id="upgProfit">1</b></span><span>⏱<b id="upgTime">5s</b></span><span><i id="upgWtIco" style="font-style:normal">🛠</i><b id="upgWt">1</b></span></div>
+  <button class="green big" id="upgBuy"><img src="assets/u_coin.png"><b id="upgCost">1</b></button>
+  <div class="hint" id="upgHint"></div>
+ </div>
+
+ <div id="hud-bot"><div id="botBtns">
+  <button class="tab-btn t-orange" data-open="stats"><img src="assets/u_chart.png"><span>Stats</span></button>
+  <button class="tab-btn t-gold" id="btnBoost"><img src="assets/u_coin.png"><span>x2 Boost</span></button>
+  <button class="tab-btn t-peach" data-open="manage"><img src="assets/u_tab_wrench.png"><span>Upgrades</span><i class="dot hidden" id="manDot">!</i></button>
+ </div></div>
+
+ <div id="modal" class="hidden"><div class="card">
+  <div class="tab" id="cardTitle"></div><button class="x" id="cardX">✕</button>
+  <div class="body" id="cardBody"></div>
+ </div></div>
+
+ <div id="tut" class="hidden"><div id="tutRing"></div><img id="tutPaw" src="assets/st_paw.png"><div id="tutText"></div></div>
+ <div id="toast"></div>
+</div></div>
+<script src="balance.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
