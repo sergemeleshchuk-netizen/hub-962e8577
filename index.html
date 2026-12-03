@@ -113,6 +113,9 @@
 
 <script>
 const MECH = [
+ {key:'tidynest', ico:'<img src="tidynest/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Tidy Nest · вещи из кучи по коробкам', c:'#b8442a',
+  d:'Сортировка по креативу Room Sort: на ковре куча вещей, тап по свободной вещи отправляет её в коробку своей категории, лишние ложатся в лоток на 5 мест, полный лоток = проигрыш. Вещи под другими затемнены и не берутся. 3 комнаты (кухня, ванная, детская), 5 уровней, арт ChatGPT в мягком 3D. Сделано как playable для AppLovin: рекламная версия в блоке Playables ниже.',
+  v:[['tidynest/v2.html','v2 · все 5 уровней в 3 комнатах, выбор уровня, пауза (RESTART, HOME); на высоких телефонах вещи у краёв кучи больше не срезаются']]},
  {key:'humanhotel', ico:'<img src="human-hotel/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Human Hotel — idle-отель с людьми', c:'#1f5a44',
   d:'Idle-тайкун отеля на балансе Frogs Kitchen (L7) в стиле креатива Frogs Hotel: гости-люди приходят через арки, ждут в креслах, портье выдаёт ключ, гость едет на лифте в номер и медитирует у кровати. 5 типов номеров слева и справа от лифта, у каждой комнаты свой уровень и 6 стадий ремонта; готовая комната уезжает вверх. 5 сервисных станций, 116 апгрейдов. Арт из ChatGPT.',
   v:[['human-hotel/index.html','🆕 v1 · люди вместо котов, комнаты-колонки с подъёмом готовых, кнопки улучшения у лифта, анимация ходьбы, очередь в креслах, лифт возит всех ожидающих сразу, монетки при оплате; тест: шестерёнка → кнопки монет']]},
@@ -625,6 +628,7 @@ render();
 
 // ---- Playables list (name + publication date) ----
 const PLAYABLES = [
+ {ico:'<img src="tidynest/icon.png" alt="" style="width:30px;height:30px;border-radius:8px;display:block">', name:'Tidy Nest · AppLovin v2 (уровень 1 с рукой-подсказкой, финальный экран; кнопка DOWNLOAD ведёт на ссылку-заглушку стора)', date:'2026-12-03', url:'tidynest/playable-v2.html'},
  {ico:'🦫', name:'Capy-Doku · Level 42 ✅ ФИНАЛ v5 (крестики волной с 1-й капибары; неправильный тап = сердечко раскалывается на клетке)', date:'2026-06-19', url:'capydoku/v5.html'},
  {ico:'🦫', name:'Capy-Doku · Level 42 v3 (фикс обрезки: убран чёрный край справа + баннер-артефакт, скруглённая доска)', date:'2026-06-19', url:'capydoku/v3.html'},
  {ico:'🦫', name:'Capy-Doku · Level 42 v2 (поле с запасом, крестики-веточки из дизайна, центровка, цель в 2 строки)', date:'2026-06-19', url:'capydoku/v2.html'},
