@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cat Hotel ISO — v2</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(v1/assets/fredoka-latin-600-normal.woff2) format('woff2');font-display:block;}
+@font-face{font-family:Fredoka;font-weight:700;src:url(v1/assets/fredoka-latin-700-normal.woff2) format('woff2');font-display:block;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;height:100%;}
+body{height:100dvh;display:flex;align-items:center;justify-content:center;background:#14171f;overflow:hidden;
+  font-family:Fredoka,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:600;user-select:none;-webkit-user-select:none;touch-action:none;}
+#phone{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#3f6b2c;--u:1px;}
+@media (max-aspect-ratio:1/1){#phone{width:100vw;height:100dvh;border-radius:0;}}
+@media (min-aspect-ratio:1/1){#phone{height:96dvh;aspect-ratio:9/16;width:auto;border-radius:30px;box-shadow:0 30px 80px rgba(0,0,0,.5);}}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;}
+#cv{display:block;touch-action:none;}
+.hidden{display:none !important;}
+
+/* переключатель режима */
+#modeSw{position:absolute;left:calc(var(--u)*118);top:calc(var(--u)*150);z-index:4;display:flex;background:#5b3a22;border-radius:calc(var(--u)*30);
+  padding:calc(var(--u)*5);box-shadow:0 calc(var(--u)*4) 0 rgba(60,35,15,.35);}
+#modeSw button{border:0;background:transparent;color:#f3dfc0;font:700 calc(var(--u)*26)/1 Fredoka,sans-serif;padding:calc(var(--u)*11) calc(var(--u)*22);
+  border-radius:calc(var(--u)*24);cursor:pointer;}
+#modeSw button.on{background:linear-gradient(#ffe9a8,#ffc94d);color:#5b3a22;box-shadow:inset 0 calc(var(--u)*-3) 0 rgba(190,120,20,.45);}
+
+/* окна */
+.ov{position:absolute;inset:0;z-index:20;background:rgba(40,24,10,.55);display:flex;align-items:center;justify-content:center;}
+.ov.sheet{align-items:flex-end;background:rgba(40,24,10,.28);}
+.card{position:relative;width:88%;background:#fff3dc;border:calc(var(--u)*7) solid #c98a45;border-radius:calc(var(--u)*46);
+  padding:calc(var(--u)*30) calc(var(--u)*30) calc(var(--u)*34);box-shadow:0 calc(var(--u)*12) 0 rgba(90,50,20,.35),0 calc(var(--u)*30) calc(var(--u)*70) rgba(0,0,0,.4);
+  color:#5b3a22;animation:pop .22s cubic-bezier(.2,1.4,.4,1);}
+.sheet .card{width:100%;border-radius:calc(var(--u)*46) calc(var(--u)*46) 0 0;border-bottom:0;padding-bottom:calc(var(--u)*60);animation:up .2s ease-out;}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{from{transform:translateY(40%)}to{transform:none}}
+.tab{position:absolute;left:50%;top:calc(var(--u)*-44);transform:translateX(-50%);background:linear-gradient(#ffa63a,#f07a13);color:#fff;
+  font:700 calc(var(--u)*40)/1 Fredoka;padding:calc(var(--u)*16) calc(var(--u)*46);border-radius:calc(var(--u)*22);white-space:nowrap;
+  text-shadow:0 calc(var(--u)*3) 0 rgba(150,70,0,.5);box-shadow:0 calc(var(--u)*7) 0 #c45c06;}
+.x{position:absolute;right:calc(var(--u)*-16);top:calc(var(--u)*-20);width:calc(var(--u)*78);height:calc(var(--u)*78);border-radius:50%;border:calc(var(--u)*6) solid #fff3dc;
+  background:#e2553f;color:#fff;font:700 calc(var(--u)*44)/1 Fredoka;cursor:pointer;box-shadow:0 calc(var(--u)*5) 0 #a53423;}
+.body{margin-top:calc(var(--u)*26);max-height:calc(var(--u)*1150);overflow:auto;touch-action:pan-y;}
+.row{display:flex;align-items:center;gap:calc(var(--u)*18);background:#ffe6bd;border-radius:calc(var(--u)*26);padding:calc(var(--u)*16);margin-bottom:calc(var(--u)*14);}
+.row img{width:calc(var(--u)*92);height:calc(var(--u)*92);object-fit:contain;flex:none;}
+.row .tx{flex:1;min-width:0;}
+.row b{display:block;font-size:calc(var(--u)*32);font-weight:700;}
+.row span{font-size:calc(var(--u)*26);color:#94683f;}
+.btn{border:0;cursor:pointer;color:#fff;font:700 calc(var(--u)*32)/1 Fredoka;padding:calc(var(--u)*20) calc(var(--u)*26);border-radius:calc(var(--u)*22);
+  background:linear-gradient(#72d83f,#43ad1f);box-shadow:0 calc(var(--u)*7) 0 #2e8514;text-shadow:0 calc(var(--u)*2) 0 rgba(30,90,10,.5);
+  display:inline-flex;align-items:center;gap:calc(var(--u)*10);white-space:nowrap;}
+.btn img{width:calc(var(--u)*40);height:calc(var(--u)*40);}
+.btn:active{transform:translateY(calc(var(--u)*4));box-shadow:0 calc(var(--u)*3) 0 #2e8514;}
+.btn.off{background:linear-gradient(#c9bca8,#a99a84);box-shadow:0 calc(var(--u)*7) 0 #84755f;text-shadow:none;}
+.btn.gold{background:linear-gradient(#ffc94d,#f39a1c);box-shadow:0 calc(var(--u)*7) 0 #b96a0c;}
+.btn.red{background:linear-gradient(#f0715c,#d7442f);box-shadow:0 calc(var(--u)*7) 0 #9c2c1b;}
+.btn.big{font-size:calc(var(--u)*44);padding:calc(var(--u)*28) calc(var(--u)*60);justify-content:center;}
+/* карточка улучшения */
+.uhead{display:flex;align-items:center;gap:calc(var(--u)*22);}
+.uhead img{width:calc(var(--u)*130);height:calc(var(--u)*130);object-fit:contain;}
+.uhead h2{margin:0;font-size:calc(var(--u)*46);line-height:1.05;}
+.uhead .lv{font-size:calc(var(--u)*32);color:#94683f;}
+.stars{margin:calc(var(--u)*14) 0 calc(var(--u)*8);font-size:calc(var(--u)*40);letter-spacing:calc(var(--u)*4);color:#d9c3a0;}
+.stars i{font-style:normal;}
+.stars i.on{color:#ffb520;text-shadow:0 calc(var(--u)*2) 0 #b96a0c;}
+.pbar{height:calc(var(--u)*34);background:#e3caa0;border-radius:calc(var(--u)*17);overflow:hidden;position:relative;}
+.pbar div{height:100%;background:linear-gradient(#8fe05a,#55b82a);border-radius:calc(var(--u)*17);}
+.pbar span{position:absolute;inset:0;text-align:center;font-size:calc(var(--u)*24);line-height:calc(var(--u)*34);color:#5b3a22;}
+.tiles{display:flex;gap:calc(var(--u)*14);margin:calc(var(--u)*20) 0;}
+.tiles div{flex:1;background:#ffe6bd;border-radius:calc(var(--u)*22);padding:calc(var(--u)*14) calc(var(--u)*8);text-align:center;}
+.tiles small{display:block;font-size:calc(var(--u)*24);color:#94683f;}
+.tiles b{font-size:calc(var(--u)*34);}
+.hint{text-align:center;font-size:calc(var(--u)*27);color:#94683f;min-height:calc(var(--u)*34);margin-bottom:calc(var(--u)*16);}
+.center{display:flex;justify-content:center;gap:calc(var(--u)*16);flex-wrap:wrap;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*14);}
+.grid2 .btn{justify-content:center;font-size:calc(var(--u)*28);}
+.sec{font-size:calc(var(--u)*28);color:#94683f;margin:calc(var(--u)*18) 0 calc(var(--u)*10);}
+table{width:100%;border-collapse:collapse;font-size:calc(var(--u)*25);}
+td,th{padding:calc(var(--u)*7) calc(var(--u)*6);text-align:right;}
+td:first-child,th:first-child{text-align:left;}
+tr:nth-child(even) td{background:#ffe6bd;}
+.winbig{text-align:center;font-size:calc(var(--u)*36);margin:calc(var(--u)*16) 0 calc(var(--u)*30);}
+.winbig img{width:calc(var(--u)*260);display:block;margin:0 auto calc(var(--u)*14);border-radius:22%;}
+
+/* home */
+#home{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*30);
+  background:linear-gradient(rgba(30,60,30,.45),rgba(30,45,25,.75)),url(v1/assets/bg.jpg) center/cover;color:#fff;}
+#home h1{margin:0;font-size:calc(var(--u)*76);text-shadow:0 calc(var(--u)*5) 0 rgba(40,25,10,.6);}
+#home p{margin:calc(var(--u)*-18) 0 calc(var(--u)*10);font-size:calc(var(--u)*30);opacity:.92;}
+.lvbtn{width:76%;border:0;cursor:pointer;border-radius:calc(var(--u)*34);padding:calc(var(--u)*30) calc(var(--u)*34);text-align:left;
+  background:#fff3dc;border:calc(var(--u)*7) solid #c98a45;box-shadow:0 calc(var(--u)*10) 0 rgba(90,50,20,.45);color:#5b3a22;font-family:Fredoka;}
+.lvbtn b{display:block;font-size:calc(var(--u)*46);font-weight:700;}
+.lvbtn span{font-size:calc(var(--u)*27);color:#94683f;font-weight:600;}
+.lvbtn.last{border-color:#f39a1c;}
+.lvbtn:active{transform:translateY(calc(var(--u)*5));}
+</style>
+</head>
+<body>
+<div id="phone">
+  <div id="stage"><canvas id="cv" width="1080" height="1920"></canvas></div>
+  <div id="modeSw" class="hidden"><button data-m="1">Original</button><button data-m="2">Quick</button></div>
+  <div id="sheet" class="ov sheet hidden"><div class="card" id="sheetCard"></div></div>
+  <div id="modal" class="ov hidden"><div class="card"><div class="tab" id="mTitle"></div><button class="x" id="mClose">×</button><div class="body" id="mBody"></div></div></div>
+  <div id="home" class="hidden"></div>
+</div>
+<script src="v2/balance.js"></script>
+<script src="v1/assets/meta.js"></script>
+<script src="../proto-kit/proto-kit.js"></script>
+<script src="v2/game.js"></script>
+</body>
+</html>
