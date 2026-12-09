@@ -636,7 +636,9 @@ function buildPlay(m){
                   :`<div class="pv pv-ico">${m.ico}</div>`;
   a.innerHTML=`${thumb}<div class="pbody"><div class="ptitle">${m.name}</div><div class="ptype">${m.type||''}</div>
     <p class="pnote">${note}</p><div class="pfoot"><span class="pver">${mm?'v'+mm[1]:''}</span><span class="pplay">Играть ▶</span></div></div>`;
-  const vid=a.querySelector('video'); if(vid){ vid.muted=true; vid.play().catch(()=>{}); }
+  const vid=a.querySelector('video');
+  if(vid){ vid.muted=true; const go=()=>vid.play().catch(()=>{}); go();
+    vid.addEventListener('pause',()=>{ if(!document.hidden) setTimeout(go,400); }); }
   g3.appendChild(a);
 }
 function buildTile(m){
