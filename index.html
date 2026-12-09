@@ -9,7 +9,7 @@
    background:radial-gradient(120% 120% at 50% 0%,#eef0ff,#dfe3ff);padding:26px 16px 60px;
    display:flex;flex-direction:column;align-items:center;}
  h1{margin:0 0 4px;font-size:24px} .sub{color:#6a6a85;margin:0 0 24px;font-size:14px;text-align:center}
- .cols{width:100%;max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+ .cols{width:100%;max-width:1440px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
  .col{min-width:0;display:flex;flex-direction:column;gap:12px}
  .col h3{margin:0;font-size:15px;color:#5a5a75;display:flex;align-items:center;gap:8px}
  .grid{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
@@ -24,9 +24,27 @@
  .col.store .tile{border-top-color:#1f8f5a;background:#f6fcf8}
  .store-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#fff;background:#1f8f5a;
    border-radius:999px;padding:3px 9px;letter-spacing:.3px}
+ /* ---- колонка Playables (Frogs Kitchen): список, превью первых кадров, только последняя версия ---- */
+ .col.play{border-radius:22px;padding:14px 12px 16px;background:linear-gradient(165deg,#1d2444,#2b2042);box-shadow:0 10px 26px #1b1b2e30}
+ .col.play h3{color:#ffd77a}
+ .plays{display:flex;flex-direction:column;gap:10px}
+ .pitem{display:flex;gap:12px;align-items:stretch;text-decoration:none;color:#f3f0ff;background:#ffffff10;border-radius:16px;
+   padding:8px;border-left:4px solid var(--c);transition:background .15s}
+ .pitem:hover{background:#ffffff1e}
+ .pitem .pv{flex:none;width:92px;height:164px;border-radius:12px;object-fit:cover;background:#0005;display:block}
+ .pitem .pv-ico{display:flex;align-items:center;justify-content:center;font-size:34px}
+ .pitem .pv-ico img{width:72px!important;height:72px!important}
+ .pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:2px 2px 2px 0}
+ .ptitle{font-size:16px;font-weight:800;color:#fff}
+ .ptype{font-size:11.5px;font-weight:700;color:var(--c);line-height:1.3}
+ .pnote{margin:0;font-size:12px;line-height:1.35;color:#c9c4e6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+ .pfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+ .pver{font-size:11px;font-weight:800;color:#8f8ab0;letter-spacing:.3px}
+ .pplay{font-size:13px;font-weight:800;color:#1b1b2e;background:var(--c);border-radius:10px;padding:7px 12px;white-space:nowrap}
  /* ---- телефон: один столбец разделов, но плитки в два столбца ---- */
  @media (max-width:860px){
    .cols{grid-template-columns:minmax(0,1fr)}
+   .col.play{order:-2}
    .col.store{order:-1;padding:12px 10px 14px}
    .col.store::after{background-size:88px 88px;background-position:8px 40px}
    .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -98,9 +116,10 @@
  .plist .pgo:active{transform:translateY(1px)}
 </style></head><body>
  <h1>🎮 Прототипы механик</h1>
- <p class="sub">Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
+ <p class="sub">В колонке Playables показана последняя версия, старые остаются на хабе.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
  <div class="hiddenbar" id="hiddenbar"></div>
  <div class="cols">
+  <div class="col play"><h3>🐸 Playables · Frogs Kitchen</h3><div class="plays" id="grid3"></div></div>
   <div class="col"><h3>🎮 Игры</h3><div class="grid" id="grid"></div></div>
   <div class="col store"><h3><svg class='gp' viewBox='0 0 100 100' width='26' height='26' aria-hidden='true'><path d='M12 6 L58 50 L12 94 Q8 92 8 86 L8 14 Q8 8 12 6Z' fill='#00d7fe'/><path d='M12 6 L76 44 L58 50 Z' fill='#00f076'/><path d='M12 94 L76 56 L58 50 Z' fill='#ff3a44'/><path d='M76 44 L94 54 L94 46 Z M76 44 L58 50 L76 56 L94 46 Q96 48 96 50 Q96 52 94 54 Z' fill='#ffd500'/></svg> Store listings · UI kit <span class="store-badge">Google Play / App Store</span></h3><div class="grid" id="grid2"></div></div>
  </div>
@@ -113,10 +132,10 @@
 
 <script>
 const MECH = [
- {key:'frogsunpack', ico:'<img src="frogsunpack/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Frogs Kitchen: Unpack & Serve (playable)', c:'#f4a7b9',
+ {key:'frogsunpack', ico:'<img src="frogsunpack/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Unpack & Serve', col:'play', type:'Хук-сортировка: пончики в коробку → кофейня 1-го уровня', pv:'frogsunpack/preview.mp4', pp:'frogsunpack/preview.jpg', c:'#f4a7b9',
   d:'Playable на настоящем арте Frogs Kitchen: сначала складываешь пончики из кучи в коробку, коробка закрывается с наклейкой FROG\'S KITCHEN, потом она падает в кофейню первого уровня и открывается, дальше обслуживаешь лягушек-гостей, нанимаешь помощника и улучшаешь кухню. Финальный экран PLAY NOW / REPLAY.',
   v:[['frogsunpack/v1.html','🆕 v1 · сортировка: 6 пончиков в коробку; переход; кофейня первого уровня: коробка открывается, из неё вылетают пончики и фритюрница, повар готовит у машины и относит еду, гость уходит с ней, монеты, HIRE и UPGRADE']]},
- {key:'frogspizza', ico:'<img src="frogspizza/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Frogs Kitchen — Grow, bake & serve (playable)', c:'#8be05f',
+ {key:'frogspizza', ico:'<img src="frogspizza/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Mow & Bake', col:'play', type:'Idle-цепочка: косишь пшеницу → мельница → печь → пицца в драйв-тру', pv:'frogspizza/preview.mp4', pp:'frogspizza/preview.jpg', c:'#8be05f',
   d:'Playable-креатив на скинах Frogs Kitchen по рефу Eatventure: лягушка косит пшеницу, несёт снопы на мельницу → конвейер → печь → пиццы к драйв-тру, машины забирают, собираешь деньги. Покупки Helper и Mower, рука-туториал первого круга, эндкард PLAY NOW / Replay / ✕.',
   v:[['frogspizza/v11.html','🆕 v11 · деньги пачками: в счётчике и на ценниках пачка денег вместо монетки; повар несёт пачки стопкой над пиццами и снопами (1 пачка = 10), с кассы они летят ему на голову, при покупке улетают на площадку; на тракторе стопка стоит на шапке'],
      ['frogspizza/v10.html','v10 · новый порядок покупок: Seller сразу после Farmer, потом Farmer Mower, Showcase, Farmer Tractor, Tables; печь и мельница с табличками стоят на одной линии'],
@@ -537,8 +556,8 @@ const MECH = [
   d:'Котики-судоку (LinkedIn Queens): по одному зверю в ряду, столбце и цветной зоне, без касаний по диагонали, плюс мета «Зверинец».',
   v:[['meowdoku/v7/index.html','🆕 v7 · крестики видны на телефоне + старт всегда с 1-го уровня'],['meowdoku/v6/index.html','v6 · видимые тёмные авто-крестики']]},
 ];
-const g=document.getElementById('grid'), g2=document.getElementById('grid2');
-const gridOf=m=>m.col==='store'?g2:g;
+const g=document.getElementById('grid'), g2=document.getElementById('grid2'), g3=document.getElementById('grid3');
+const gridOf=m=>m.col==='store'?g2:m.col==='play'?g3:g;
 const hb=document.getElementById('hiddenbar');
 const DEFAULT_HIDDEN=['craft'];           // craft спрятан по умолчанию
 let hidden;
@@ -607,7 +626,21 @@ function latestIdx(v){
   v.forEach((o,i)=>{ const mm=(''+o[1]).match(/v(\d+)/i); const ver=mm?+mm[1]:-1; if(ver>bestVer){ bestVer=ver; best=i; } });
   return best>=0?best:0;
 }
+// колонка Playables: одна строка на playable, только последняя версия (вся история версий остаётся в m.v)
+function buildPlay(m){
+  const o=m.v[latestIdx(m.v)];
+  const mm=(''+o[1]).match(/\bv(\d+)/i);
+  const note=(''+o[1]).replace(/^🆕\s*/,'').replace(/^v\d+\s*·\s*/i,'');
+  const a=document.createElement('a'); a.className='pitem'; a.href=o[0]; a.dataset.key=m.key; a.style.setProperty('--c',m.c);
+  const thumb=m.pv?`<video class="pv" src="${m.pv}"${m.pp?` poster="${m.pp}"`:''} autoplay muted loop playsinline preload="auto"></video>`
+                  :`<div class="pv pv-ico">${m.ico}</div>`;
+  a.innerHTML=`${thumb}<div class="pbody"><div class="ptitle">${m.name}</div><div class="ptype">${m.type||''}</div>
+    <p class="pnote">${note}</p><div class="pfoot"><span class="pver">${mm?'v'+mm[1]:''}</span><span class="pplay">Играть ▶</span></div></div>`;
+  const vid=a.querySelector('video'); if(vid){ vid.muted=true; vid.play().catch(()=>{}); }
+  g3.appendChild(a);
+}
 function buildTile(m){
+  if(m.col==='play') return buildPlay(m);
   const t=document.createElement('div'); t.className='tile'+(m.col==='store'?' store':''); t.style.setProperty('--c',m.c);
   t.dataset.key=m.key;
   const def=latestIdx(m.v);
@@ -637,7 +670,7 @@ function renderHidden(){
 }
 
 function render(){
-  g.innerHTML='';g2.innerHTML='';
+  g.innerHTML='';g2.innerHTML='';g3.innerHTML='';
   sortedMech().filter(m=>!hidden.includes(m.key)).forEach(buildTile);
   renderHidden();
 }
