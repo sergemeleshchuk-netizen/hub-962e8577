@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iPhone smoothness test</title>
+<style>
+  body{margin:0;background:#16212e;color:#eef3f8;font:16px/1.4 -apple-system,system-ui,sans-serif;padding:18px 16px 40px}
+  h1{font-size:22px;margin:0 0 6px} p{margin:6px 0 14px;color:#b9c6d4;font-size:15px}
+  h2{font-size:18px;margin:22px 0 8px}
+  a{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#24364a;color:#fff;text-decoration:none;
+    padding:14px 14px;border-radius:12px;margin:8px 0;font-weight:600}
+  a span{font-weight:400;color:#9fb2c6;font-size:13px;text-align:right}
+  a.base{background:#2f5a3c} a.all{background:#5a3c2f} a.v4{background:#3c3f6b}
+  ol{padding-left:20px;color:#b9c6d4;font-size:15px;margin:6px 0} li{margin:3px 0}
+</style>
+</head>
+<body>
+<h1>Тест плавности на iPhone</h1>
+<p>Внизу игры будет счётчик: FPS (норма 60), worst frame (самый долгий кадр), tap (отклик на касание), freezes (сколько раз игра замирала дольше 0,1 с).</p>
+<ol>
+  <li>Открой «как есть», поиграй 20 секунд, запомни FPS, tap и freezes.</li>
+  <li>Вернись назад и открой «всё отключено». Если стало плавно, по очереди открой варианты с одним отключённым пунктом.</li>
+  <li>Напиши, в каком варианте стало плавно (можно прислать скриншот счётчика).</li>
+</ol>
+<p>В варианте «без текста» надписи пропадут, так и задумано.</p>
+
+<h2>Ice Fishing (v3)</h2>
+<a class="base" href="run.html?g=icefish-v3">Как есть <span>v3</span></a>
+<a class="all" href="run.html?g=icefish-v3&off=snd,txt,img,dpr">Всё отключено <span>звук, текст, картинки, разрешение</span></a>
+<a href="run.html?g=icefish-v3&off=snd">Без звука</a>
+<a href="run.html?g=icefish-v3&off=txt">Без текста</a>
+<a href="run.html?g=icefish-v3&off=img">Картинки подготовлены заранее</a>
+<a href="run.html?g=icefish-v3&off=dpr">Меньше пикселей <span>чуть размыто</span></a>
+<a class="v4" href="run.html?g=icefish-v4">Новая версия v4 <span>звук через Web Audio</span></a>
+
+<h2>Fishing Camp (v3)</h2>
+<a class="base" href="run.html?g=fishing-v3">Как есть <span>v3</span></a>
+<a class="all" href="run.html?g=fishing-v3&off=snd,txt,img,dpr">Всё отключено <span>звук, текст, картинки, разрешение</span></a>
+<a href="run.html?g=fishing-v3&off=snd">Без звука</a>
+<a href="run.html?g=fishing-v3&off=txt">Без текста</a>
+<a href="run.html?g=fishing-v3&off=img">Картинки подготовлены заранее</a>
+<a href="run.html?g=fishing-v3&off=dpr">Меньше пикселей <span>чуть размыто</span></a>
+<a class="v4" href="run.html?g=fishing-v4">Новая версия v4 <span>звук через Web Audio</span></a>
+</body>
+</html>

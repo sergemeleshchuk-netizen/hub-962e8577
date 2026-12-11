@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Perf test</title>
+<style>html,body{margin:0;height:100%;background:#1d2b3a;color:#fff;font:16px -apple-system,system-ui,sans-serif}#msg{padding:40px 20px;text-align:center}</style>
+</head>
+<body>
+<div id="msg">Loading…</div>
+<script>
+// iPhone smoothness test: loads a live playable from the hub, adds a meter (FPS, worst frame, tap response, freezes)
+// and can switch off one suspect at a time: ?g=<game>&off=snd,txt,img,dpr
+(function () {
+  var GAMES = {
+    'fishing-v3': '../frogsfishing/v3.html', 'fishing-v4': '../frogsfishing/v4.html',
+    'icefish-v3': '../frogsicefish/v3.html', 'icefish-v4': '../frogsicefish/v4.html'
+  };
+  var Q = new URLSearchParams(location.search), g = Q.get('g'), off = Q.get('off') || '';
+  if (!GAMES[g]) { document.getElementById('msg').textContent = 'Unknown game'; return; }
+
+  function diag(OFF) {
+    function has(k) { return OFF.indexOf(k) >= 0; }
+    var names = { snd: 'no sound', txt: 'no text', img: 'pre-decoded images', dpr: 'low resolution' };
+    var label = OFF.length ? OFF.map(function (k) { return names[k] || k; }).join(' + ') : 'as is';
+    if (has('snd')) {                                   // no audio at all: no <audio> players, no Web Audio
+      var D = function () { };
+      D.prototype = { play: function () { return Promise.resolve(); }, pause: function () { }, load: function () { },
+        addEventListener: function () { }, removeEventListener: function () { }, canPlayType: function () { return ''; } };
+      window.Audio = function () { return new D(); };
+      window.AudioContext = window.webkitAudioContext = window.OfflineAudioContext = window.webkitOfflineAudioContext = undefined;
+      HTMLMediaElement.prototype.play = function () { return Promise.resolve(); };
+    }
+    if (has('txt')) { var T = CanvasRenderingContext2D.prototype; T.fillText = function () { }; T.strokeText = function () { }; }
+    if (has('dpr')) { try { Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 1; }, configurable: true }); } catch (e) { } }
+    if (has('img') && window.createImageBitmap) {       // every sprite is decoded once into an ImageBitmap, then drawn from it
+      var C = CanvasRenderingContext2D.prototype, od = C.drawImage, M = new WeakMap();
+      C.drawImage = function (src) {
+        if (src instanceof HTMLImageElement) {
+          var b = M.get(src);
+          if (b === undefined) { if (src.complete && src.naturalWidth) { M.set(src, null); createImageBitmap(src).then(function (bm) { M.set(src, bm); }, function () { }); } }
+          else if (b) { var a = Array.prototype.slice.call(arguments); a[0] = b; return od.apply(this, a); }
+        }
+        return od.apply(this, arguments);
+      };
+    }
+    // ---- meter ----
+    var raf = window.requestAnimationFrame.bind(window), gaps = [], last = 0, t0 = 0, freezes = 0, worstAll = 0;
+    var tapAt = null, tapLag = [], box = null;
+    function now() { return performance.now(); }
+    window.addEventListener('pointerdown', function (e) {
+      var ts = e.timeStamp; if (!(ts > 0) || ts > now() + 1000 || ts < now() - 5000) ts = now();
+      tapAt = ts;
+    }, true);
+    function tick(t) {
+      t = now();
+      if (!t0) t0 = t;
+      if (last) {
+        var gp = t - last; gaps.push([t, gp]);
+        if (t - t0 > 2500) { if (gp > 100) freezes++; if (gp > worstAll) worstAll = gp; }
+      }
+      last = t;
+      if (tapAt !== null) { tapLag.push(t - tapAt); if (tapLag.length > 5) tapLag.shift(); tapAt = null; }
+      raf(tick);
+    }
+    raf(tick);
+    function show() {
+      if (!box && document.body) {
+        box = document.createElement('div');
+        box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:2147483647;pointer-events:none;background:rgba(0,0,0,.72);color:#fff;' +
+          'font:600 12px/1.35 -apple-system,system-ui,sans-serif;padding:5px 8px;border-radius:8px;white-space:nowrap';
+        document.body.appendChild(box);
+      }
+      if (!box) return;
+      var t = now();
+      while (gaps.length && t - gaps[0][0] > 3000) gaps.shift();
+      var n1 = 0, w3 = 0;
+      gaps.forEach(function (x) { if (t - x[0] <= 1000) n1++; if (x[1] > w3) w3 = x[1]; });
+      var lag = tapLag.length ? Math.round(Math.max.apply(null, tapLag)) + ' ms' : '-';
+      box.innerHTML = label + '<br>FPS ' + n1 + ' · worst frame ' + Math.round(w3) + ' ms · tap ' + lag +
+        '<br>freezes &gt;0.1 s: ' + freezes + ' · longest ' + Math.round(worstAll) + ' ms';
+    }
+    setInterval(show, 500);
+  }
+
+  var OFF = off ? off.split(',') : [];
+  fetch(GAMES[g], { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (html) {
+    var inj = '<script>(' + diag.toString() + ')(' + JSON.stringify(OFF) + ');<\/script>';
+    var i = html.search(/<head[^>]*>/i);
+    html = i >= 0 ? html.replace(/<head[^>]*>/i, function (m) { return m + inj; }) : inj + html;
+    document.open(); document.write(html); document.close();
+  }).catch(function (e) { document.getElementById('msg').textContent = 'Load error: ' + e.message; });
+})();
+</script>
+</body>
+</html>
