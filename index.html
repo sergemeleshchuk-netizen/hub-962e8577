@@ -41,6 +41,15 @@
  .pfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
  .pver{font-size:11px;font-weight:800;color:#8f8ab0;letter-spacing:.3px}
  .pplay{font-size:13px;font-weight:800;color:#1b1b2e;background:var(--c);border-radius:10px;padding:7px 12px;white-space:nowrap}
+ /* вид на компьютере: телефон вертикально или боком (view.html), только для хаба */
+ .vtog{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;border-radius:999px;padding:5px 11px;
+   font:800 12px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1b1b2e;background:#ffd77a}
+ .vtog:hover{filter:brightness(1.08)}
+ .vph{display:inline-flex;line-height:0;transition:transform .25s}
+ body.view-land .vph{transform:rotate(-90deg)}
+ .pview{flex:none;border:0;cursor:pointer;color:#e9e6ff;background:#ffffff18;border-radius:9px;width:32px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+ .pview:hover{background:#ffffff30}
+ .pfoot .pright{display:flex;align-items:center;gap:6px}
  /* ---- телефон: один столбец разделов, но плитки в два столбца ---- */
  @media (max-width:860px){
    .cols{grid-template-columns:minmax(0,1fr)}
@@ -119,7 +128,7 @@
  <p class="sub">В колонке Playables показана последняя версия, старые остаются на хабе.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
  <div class="hiddenbar" id="hiddenbar"></div>
  <div class="cols">
-  <div class="col play"><h3>🐸 Playables · Frogs Kitchen</h3><div class="plays" id="grid3"></div></div>
+  <div class="col play"><h3>🐸 Playables · Frogs Kitchen <button class="vtog" id="vtog" title="Как открыть playable на компьютере: телефон вертикально или боком"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="vtogTxt">Вертикально</span></button></h3><div class="plays" id="grid3"></div></div>
   <div class="col"><h3>🎮 Игры</h3><div class="grid" id="grid"></div></div>
   <div class="col store"><h3><svg class='gp' viewBox='0 0 100 100' width='26' height='26' aria-hidden='true'><path d='M12 6 L58 50 L12 94 Q8 92 8 86 L8 14 Q8 8 12 6Z' fill='#00d7fe'/><path d='M12 6 L76 44 L58 50 Z' fill='#00f076'/><path d='M12 94 L76 56 L58 50 Z' fill='#ff3a44'/><path d='M76 44 L94 54 L94 46 Z M76 44 L58 50 L76 56 L94 46 Q96 48 96 50 Q96 52 94 54 Z' fill='#ffd500'/></svg> Store listings · UI kit <span class="store-badge">Google Play / App Store</span></h3><div class="grid" id="grid2"></div></div>
  </div>
@@ -721,16 +730,27 @@ function latestIdx(v){
   v.forEach((o,i)=>{ const mm=(''+o[1]).match(/v(\d+)/i); const ver=mm?+mm[1]:-1; if(ver>bestVer){ bestVer=ver; best=i; } });
   return best>=0?best:0;
 }
+// вид playable на компьютере: 'port' вертикально, 'land' телефон боком; открывается через view.html (только хаб, в playable ничего не меняется)
+const VIEW_KEY='hubView', TOUCH=matchMedia('(pointer: coarse)').matches;
+let hubView='port'; try{ if(localStorage.getItem(VIEW_KEY)==='land') hubView='land'; }catch(e){}
+function playHref(u){ return TOUCH ? u : 'view.html?p='+encodeURIComponent(u)+'&view='+hubView; }
+function showView(){
+  document.body.classList.toggle('view-land',hubView==='land');
+  const t=document.getElementById('vtogTxt'); if(t) t.textContent= hubView==='land' ? 'Горизонтально' : 'Вертикально';
+  g3.querySelectorAll('a.pitem').forEach(a=>{ const u=a.dataset.u; if(u) a.href=playHref(u); });
+}
+function toggleView(){ hubView= hubView==='land' ? 'port' : 'land'; try{ localStorage.setItem(VIEW_KEY,hubView); }catch(e){} showView(); }
 // колонка Playables: одна строка на playable, только последняя версия (вся история версий остаётся в m.v)
 function buildPlay(m){
   const o=m.v[latestIdx(m.v)];
   const mm=(''+o[1]).match(/\bv(\d+)/i);
   const note=(''+o[1]).replace(/^🆕\s*/,'').replace(/^v\d+\s*·\s*/i,'');
-  const a=document.createElement('a'); a.className='pitem'; a.href=o[0]; a.dataset.key=m.key; a.style.setProperty('--c',m.c);
+  const a=document.createElement('a'); a.className='pitem'; a.href=playHref(o[0]); a.dataset.u=o[0]; a.dataset.key=m.key; a.style.setProperty('--c',m.c);
   const thumb=m.pv?`<video class="pv" src="${m.pv}"${m.pp?` poster="${m.pp}"`:''} autoplay muted loop playsinline preload="auto"></video>`
                   :`<div class="pv pv-ico">${m.ico}</div>`;
   a.innerHTML=`${thumb}<div class="pbody"><div class="ptitle">${m.name}</div><div class="ptype">${m.type||''}</div>
-    <p class="pnote">${note}</p><div class="pfoot"><span class="pver">${mm?'v'+mm[1]:''}</span><span class="pplay">Играть ▶</span></div></div>`;
+    <p class="pnote">${note}</p><div class="pfoot"><span class="pver">${mm?'v'+mm[1]:''}</span><span class="pright"><button class="pview" title="Вид: вертикально или боком (для всех playable)"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></button><span class="pplay">Играть ▶</span></span></div></div>`;
+  a.querySelector('.pview').onclick=e=>{ e.preventDefault(); e.stopPropagation(); toggleView(); };
   const vid=a.querySelector('video');
   if(vid){ vid.muted=true; const go=()=>vid.play().catch(()=>{}); go();
     vid.addEventListener('pause',()=>{ if(!document.hidden) setTimeout(go,400); }); }
@@ -772,6 +792,10 @@ function render(){
   renderHidden();
 }
 render();
+showView();
+document.getElementById('vtog').onclick=toggleView;
+window.addEventListener('storage',e=>{ if(e.key===VIEW_KEY){ hubView=e.newValue==='land'?'land':'port'; showView(); } });
+window.addEventListener('pageshow',()=>{ try{ hubView=localStorage.getItem(VIEW_KEY)==='land'?'land':'port'; }catch(e){} showView(); });
 
 // ---- Playables list (name + publication date) ----
 const PLAYABLES = [

@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>Просмотр playable</title>
+<!-- Хаб: просмотр playable в рамке телефона, вертикально или боком.
+     Только для хаба: сам playable не меняется, в файлы для рекламных сетей это не попадает.
+     ?p=<путь к html на хабе>&view=port|land ; выбор вида хранится в localStorage 'hubView' (общий со списком на index.html).
+     Внутри рамки playable думает, что он на телефоне: (pointer: coarse) = да, размер экрана как у iPhone 390x844. -->
+<style>
+ *{box-sizing:border-box}
+ html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(120% 120% at 50% 0%,#262245,#13111f);
+   color:#eee;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+ .bar{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;
+   background:#1b1830e6;box-shadow:0 2px 12px #0007;z-index:2}
+ .bar .name{flex:1;min-width:0;font-size:14px;font-weight:700;color:#c9c4e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:10px;border:0;cursor:pointer;
+   font:800 13px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1b1b2e;background:#ffd77a;text-decoration:none;white-space:nowrap}
+ .btn.ghost{background:#ffffff14;color:#e9e6ff}
+ .btn:hover{filter:brightness(1.08)}
+ .ph{display:inline-flex;line-height:0;transition:transform .25s}
+ .land .ph{transform:rotate(-90deg)}
+ #stage{position:fixed;top:56px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center}
+ #dev{flex:none;position:relative;padding:14px;border-radius:46px;background:#0b0b10;
+   box-shadow:0 0 0 2px #3a3850,0 0 0 9px #1c1a29,0 24px 70px #000b;transform-origin:center center}
+ #fr{display:block;border:0;border-radius:32px;background:#000}
+ .msg{font-size:15px;color:#c9c4e6;text-align:center;padding:20px}
+</style></head><body>
+<div class="bar">
+  <a class="btn ghost" href="index.html">← Хаб</a>
+  <div class="name" id="name"></div>
+  <button class="btn" id="rot" title="Как держат телефон: вертикально или боком"><span class="ph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="rotTxt">Вертикально</span></button>
+  <button class="btn ghost" id="again" title="Начать playable заново">↻ Заново</button>
+  <a class="btn ghost" id="raw" target="_blank" rel="noopener" title="Открыть файл playable без рамки">Без рамки ↗</a>
+</div>
+<div id="stage"><div id="dev"><iframe id="fr" allow="autoplay; fullscreen" title="playable"></iframe></div></div>
+<script>
+(function(){
+  var KEY='hubView';
+  var qs=new URLSearchParams(location.search), p=qs.get('p')||'', pq='';
+  // ссылки хаба бывают с параметрами (frogsgates/v1.html?lang=en): путь отдельно, параметры переносим в адрес просмотрщика,
+  // потому что внутри рамки playable читает параметры из адреса этой страницы
+  var qi=p.indexOf('?'); if(qi>=0){ pq=p.slice(qi+1); p=p.slice(0,qi); }
+  if(pq){ new URLSearchParams(pq).forEach(function(v,k){ if(k!=='p'&&k!=='view'&&!qs.has(k)) qs.set(k,v); }); qs.set('p',p); history.replaceState(null,'','?'+qs.toString()); }
+  var ok=/^[A-Za-z0-9_-][A-Za-z0-9_.\/-]*\.html$/.test(p) && p.indexOf('..')<0 && p.indexOf('//')<0 && !/^view\.html$/.test(p);
+  if(!ok){ document.getElementById('stage').innerHTML='<div class="msg">Не указан playable: нужна ссылка вида view.html?p=папка/v1.html</div>'; return; }
+  // если playable сам перезагрузил страницу внутри рамки, не открывать просмотрщик в просмотрщике
+  if(window.top!==window){ location.replace(p+(pq?'?'+pq:'')); return; }
+  // на настоящем телефоне рамка не нужна: телефон поворачивают руками
+  if(matchMedia('(pointer: coarse)').matches){ location.replace(p+(pq?'?'+pq:'')); return; }
+
+  var view=qs.get('view'); if(view!=='land'&&view!=='port'){ try{ view=localStorage.getItem(KEY); }catch(e){} }
+  if(view!=='land') view='port';
+  var SCR={port:[390,844],land:[844,390]};           // экран iPhone 14 в точках; рамка 14 px вокруг
+  var dev=document.getElementById('dev'), fr=document.getElementById('fr');
+  document.getElementById('name').textContent=p;
+  document.getElementById('raw').href=p+(pq?'?'+pq:'');
+  document.title=p.replace(/\.html$/,'')+' · просмотр';
+
+  function apply(){
+    var s=SCR[view], w=s[0], h=s[1];
+    fr.style.width=w+'px'; fr.style.height=h+'px';
+    var st=document.getElementById('stage'), aw=st.clientWidth-40, ah=st.clientHeight-40;
+    var k=Math.min(aw/(w+28), ah/(h+28), 1.35);
+    dev.style.transform='scale('+k+')';
+    document.body.classList.toggle('land', view==='land');
+    document.getElementById('rotTxt').textContent= view==='land' ? 'Горизонтально' : 'Вертикально';
+  }
+  function setView(v){
+    view=v; try{ localStorage.setItem(KEY,v); }catch(e){}
+    var q=new URLSearchParams(location.search); q.set('view',v); history.replaceState(null,'','?'+q.toString());
+    apply();
+  }
+  document.getElementById('rot').onclick=function(){ setView(view==='land'?'port':'land'); };
+  window.addEventListener('resize', apply);
+
+  // Внутрь рамки: тот же html, плюс в начало <head> база для относительных путей и «палец вместо мыши».
+  var html=null;
+  function inject(src){
+    var base=new URL(p.replace(/[^\/]*$/,''), location.href).href;
+    var pre='<base href="'+base+'"><script>(function(){var mm=window.matchMedia;if(!mm)return;'+
+      'function fake(q,m){return{matches:m,media:q,onchange:null,addListener:function(){},removeListener:function(){},'+
+      'addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};}'+
+      'window.matchMedia=function(q){q=String(q);'+
+      'if(/pointer\\s*:\\s*coarse|hover\\s*:\\s*none/i.test(q))return fake(q,true);'+
+      'if(/pointer\\s*:\\s*fine|hover\\s*:\\s*hover/i.test(q))return fake(q,false);'+
+      'return mm.call(window,q);};})();<\/script>';
+    var m=src.match(/<head[^>]*>/i);
+    if(m) return src.slice(0,m.index+m[0].length)+pre+src.slice(m.index+m[0].length);
+    m=src.match(/<html[^>]*>/i);
+    if(m) return src.slice(0,m.index+m[0].length)+'<head>'+pre+'</head>'+src.slice(m.index+m[0].length);
+    return pre+src;
+  }
+  function load(){
+    if(html===null) return;
+    // document.open + write: адрес документа внутри = адрес этой страницы, так что параметры (?lang=de и т. п.) доходят до playable
+    fr.onload=null; fr.src='about:blank';
+    fr.onload=function(){ fr.onload=null; var d=fr.contentDocument; d.open(); d.write(html); d.close(); try{ fr.contentWindow.focus(); }catch(e){} };
+  }
+  document.getElementById('again').onclick=load;
+  apply();
+  fetch(p,{cache:'no-store'}).then(function(r){ if(!r.ok) throw r.status; return r.text(); })
+    .then(function(t){ html=inject(t); load(); })
+    .catch(function(e){ document.getElementById('stage').innerHTML='<div class="msg">Не удалось открыть '+p.replace(/</g,'&lt;')+' ('+e+')</div>'; });
+})();
+</script>
+</body></html>
