@@ -35,7 +35,14 @@
  .pitem .pv-ico{display:flex;align-items:center;justify-content:center;font-size:34px}
  .pitem .pv-ico img{width:72px!important;height:72px!important}
  .pbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:2px 2px 2px 0}
- .ptitle{font-size:16px;font-weight:800;color:#fff}
+ .ptitle{font-size:16px;font-weight:800;color:#fff;display:flex;align-items:center;gap:4px;justify-content:space-between}
+ .pcopy{flex:none;position:relative;z-index:1;display:grid;place-items:center;cursor:pointer;
+   color:#cbc6e6;background:none;border:0;border-radius:8px;width:30px;height:30px;margin:-5px -3px -5px 0}
+ .pcopy:hover,.pcopy:focus-visible{background:#ffffff18;color:white}
+ .pcopy.done{color:#a7ee80}
+ .pcopy.done svg{display:none}
+ .pcopy.done::after{content:"";width:6px;height:12px;border:solid currentColor;
+   border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
  .ptype{font-size:11.5px;font-weight:700;color:var(--c);line-height:1.3}
  .pnote{margin:0;font-size:12px;line-height:1.35;color:#c9c4e6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
  .pfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -152,7 +159,7 @@
  .plist .pgo:active{transform:translateY(1px)}
 </style></head><body>
  <h1>🎮 Прототипы механик</h1>
- <p class="sub">В Playables стрелка рядом с номером версии открывает ссылки на предыдущие сборки.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
+ <p class="sub">В Playables значок цепочки копирует ссылку на последнюю версию. Стрелка рядом с номером показывает предыдущие версии.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
  <div class="hiddenbar" id="hiddenbar"></div>
  <div class="cols">
   <div class="col play"><h3>🐸 Playables · Frogs Kitchen <button class="vtog" id="vtog" title="Как открыть playable на компьютере: телефон вертикально или боком"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="vtogTxt">Вертикально</span></button></h3><div class="plays" id="grid3"></div></div>
@@ -782,6 +789,27 @@ function playableLink(link,url){
   link.dataset.u=url;
   link.href=playHref(url);
 }
+function addShareLink(card,m,url){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='pcopy';
+  button.title='Скопировать постоянную ссылку на последнюю версию';
+  button.setAttribute('aria-label',button.title+' — '+m.name);
+  button.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+  const permanent=new URL('.',new URL(url,document.baseURI)).href;
+  let timer;
+  button.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(permanent);
+      button.classList.add('done');
+      clearTimeout(timer);
+      timer=setTimeout(()=>button.classList.remove('done'),1500);
+    }catch{
+      window.prompt('Постоянная ссылка на '+m.name,permanent);
+    }
+  };
+  card.querySelector('.ptitle').appendChild(button);
+}
 const versionNumber=entry=>Number(entry[1].match(/\bv(\d+)/i)?.[1]||0);
 function buildPlay(m){
   const current=latestIdx(m.v), o=m.v[current];
@@ -799,6 +827,7 @@ function buildPlay(m){
   ver.textContent='v'+versionNumber(o);
   play.setAttribute('aria-label','Играть в '+m.name+' '+ver.textContent);
   playableLink(play,o[0]);
+  addShareLink(card,m,o[0]);
   card.querySelector('.pview').onclick=toggleView;
   if(older.length){
     const row=document.createElement('div');

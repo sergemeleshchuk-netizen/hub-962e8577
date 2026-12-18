@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Create permanent Playable links
+        run: node .github/workflows/playable-links.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
