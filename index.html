@@ -24,11 +24,11 @@
  .col.store .tile{border-top-color:#1f8f5a;background:#f6fcf8}
  .store-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#fff;background:#1f8f5a;
    border-radius:999px;padding:3px 9px;letter-spacing:.3px}
- /* ---- колонка Playables (Frogs Kitchen): список, превью первых кадров, только последняя версия ---- */
+ /* ---- колонка Playables (Frogs Kitchen): актуальная версия и сворачиваемая история ---- */
  .col.play{border-radius:22px;padding:14px 12px 16px;background:linear-gradient(165deg,#1d2444,#2b2042);box-shadow:0 10px 26px #1b1b2e30}
  .col.play h3{color:#ffd77a}
- .plays{display:flex;flex-direction:column;gap:10px}
- .pitem{display:flex;gap:12px;align-items:stretch;text-decoration:none;color:#f3f0ff;background:#ffffff10;border-radius:16px;
+ .plays{display:flex;flex-direction:column;gap:10px;container-type:inline-size}
+ .pitem{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;color:#f3f0ff;background:#ffffff10;border-radius:16px;
    padding:8px;border-left:4px solid var(--c);transition:background .15s}
  .pitem:hover{background:#ffffff1e}
  .pitem .pv{flex:none;width:92px;height:164px;border-radius:12px;object-fit:cover;background:#0005;display:block}
@@ -39,8 +39,22 @@
  .ptype{font-size:11.5px;font-weight:700;color:var(--c);line-height:1.3}
  .pnote{margin:0;font-size:12px;line-height:1.35;color:#c9c4e6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
  .pfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
- .pver{font-size:11px;font-weight:800;color:#8f8ab0;letter-spacing:.3px}
- .pplay{font-size:13px;font-weight:800;color:#1b1b2e;background:var(--c);border-radius:10px;padding:7px 12px;white-space:nowrap}
+ .pver{font-family:inherit;font-size:12px;font-weight:800;line-height:1;color:#cbc6e6;letter-spacing:.3px}
+ .pplay::after{content:"";position:absolute;inset:0;border-radius:16px}
+ .pview,button.pver,.phistory{position:relative;z-index:1}
+ button.pver{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:0 6px;min-height:28px;
+   margin-left:-6px;border-radius:7px;cursor:pointer}
+ button.pver::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;
+   transform:translateY(-2px) rotate(45deg)}
+ button.pver[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+ button.pver:hover,button.pver[aria-expanded=true],.phistory a:hover{color:#fff;background:#ffffff1a}
+ .phistory{grid-column:1/-1;min-width:0;display:flex;white-space:nowrap;gap:4px;overflow-x:auto;
+   margin-top:7px;border-top:1px solid #ffffff20;padding-top:5px;scrollbar-width:thin;scrollbar-color:#ffffff50 transparent}
+ .phistory[hidden]{display:none}
+ .phistory a{flex:none;padding:7px 8px;color:#e3ddff;font-size:12px;font-weight:700;text-decoration:none;
+   font-variant-numeric:tabular-nums;border-radius:7px;background:#ffffff0d}
+ .pitem :focus-visible{outline:2px solid #ffd77a;outline-offset:-2px}
+ .pplay{text-decoration:none;font-size:13px;font-weight:800;color:#1b1b2e;background:var(--c);border-radius:10px;padding:7px 12px;white-space:nowrap}
  /* вид на компьютере: телефон вертикально или боком (view.html), только для хаба */
  .vtog{margin-left:auto;display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;border-radius:999px;padding:5px 11px;
    font:800 12px/1 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1b1b2e;background:#ffd77a}
@@ -49,7 +63,20 @@
  body.view-land .vph{transform:rotate(-90deg)}
  .pview{flex:none;border:0;cursor:pointer;color:#e9e6ff;background:#ffffff18;border-radius:9px;width:32px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0}
  .pview:hover{background:#ffffff30}
- .pfoot .pright{display:flex;align-items:center;gap:6px}
+ .pfoot .pright{display:flex;align-items:center;gap:6px;margin-left:auto}
+ @container (max-width:305px){
+   .pitem{column-gap:8px}
+   .pitem .pv{width:72px;height:128px}
+   .pfoot{flex-wrap:wrap;gap:3px}
+   .pfoot .pright{gap:4px}
+   .pplay{padding:7px 8px;font-size:12px}
+ }
+ @container (max-width:250px){
+   .pitem .pv{width:63px;height:112px}
+   .pview{width:27px}
+   .pplay{padding:7px 5px}
+   button.pver{gap:4px;padding-right:2px}
+ }
  /* ---- телефон: один столбец разделов, но плитки в два столбца ---- */
  @media (max-width:860px){
    .cols{grid-template-columns:minmax(0,1fr)}
@@ -61,7 +88,7 @@
    .tile .ico{width:52px;height:52px;border-radius:12px;font-size:28px}
    .tile .ico img{width:52px!important;height:52px!important;border-radius:12px!important}
    .tile .ico .ball{width:34px;height:34px}
-   .tile h2{font-size:14px;line-height:1.2}
+   .tile h2{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
    .tile .d{font-size:11px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
    .row{flex-direction:column;gap:6px}
    select{font-size:12px;padding:8px}
@@ -125,7 +152,7 @@
  .plist .pgo:active{transform:translateY(1px)}
 </style></head><body>
  <h1>🎮 Прототипы механик</h1>
- <p class="sub">В колонке Playables показана последняя версия, старые остаются на хабе.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
+ <p class="sub">В Playables стрелка рядом с номером версии открывает ссылки на предыдущие сборки.<br>Выбери версию в списке и нажми «Открыть». Играется в браузере и на телефоне.<br>Порядок плиток можно менять: тяни за ⠿ в углу карточки.<br>Игры на белых карточках, стор-листинги на зелёной подложке со знаком Google Play.</p>
  <div class="hiddenbar" id="hiddenbar"></div>
  <div class="cols">
   <div class="col play"><h3>🐸 Playables · Frogs Kitchen <button class="vtog" id="vtog" title="Как открыть playable на компьютере: телефон вертикально или боком"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><span id="vtogTxt">Вертикально</span></button></h3><div class="plays" id="grid3"></div></div>
@@ -144,9 +171,11 @@ const MECH = [
  {key:'frogsgates', ico:'<img src="frogsgates/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Burger Gates', col:'play', type:'Умножай бургеры на конвейере', pv:'frogsgates/preview.mp4', pp:'frogsgates/preview.jpg', c:'#ffcc59',
   d:'Открой вторые ворота и накорми 60 лягушек. Вкладывай монеты в множители, ускоряй гриль касаниями и собери для принца 90 бургеров.',
   v:[['frogsgates/v1.html?lang=en','🆕 v1 · Улучши ворота до ×5 и ×5. Накорми 60 лягушек, включая принца.']]},
- {key:'frogsfillrush', ico:'<img src="frogsfillrush/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Fill Rush', col:'play', type:'Удерживай FILL и отпускай в зелёной зоне. Подавай сок и картошку фри, улучшай обе станции.', pv:'frogsfillrush/preview.mp4?v=3', pp:'frogsfillrush/preview.jpg?v=2', c:'#8fd46a',
-  d:'Playable по ролику Eatventure 08 в мире Frogs Kitchen, вид на кафе под углом: пять гостей за стойкой, слева аппарат сока, справа фритюр. Держишь FILL, порция растёт крупным планом, отпускаешь в зелёной зоне: PERFECT! и чаевые. Мало: A LITTLE MORE!, много: TOO MUCH! и порция заново. На монеты улучшаешь Juice и Fries. 12 заказов, в конце итог дня.',
-  v:[['frogsfillrush/v3.html?lang=en','🆕 v3 · Ровные края зелёной зоны. Шеф держит поднос у груди, гости забирают заказ в лапы. Фоновая мелодия Carefree.'],
+ {key:'frogsfillrush', ico:'<img src="frogsfillrush/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Fill Rush', col:'play', type:'Удерживай FILL и отпускай в зелёной зоне.', pv:'frogsfillrush/preview.mp4?v=5', pp:'frogsfillrush/preview.jpg?v=5', c:'#8fd46a',
+  d:'Открой лимонад и фритюрницу для пончиков, затем найми помощника. Обслужите вместе 15 гостей.',
+  v:[['frogsfillrush/v5.html?lang=en','🆕 v5 · Открой лимонад и фритюр для пончиков, затем найми помощника. Вместе обслужите 15 гостей.'],
+     ['frogsfillrush/v4.html?lang=en','v4 · Первая версия с лимонадом, вторым фритюром и помощником. Смена на 15 гостей.'],
+     ['frogsfillrush/v3.html?lang=en','v3 · Ровные края зелёной зоны. Шеф держит поднос у груди, гости забирают заказ в лапы. Фоновая мелодия Carefree.'],
      ['frogsfillrush/v2.html?lang=en','v2 · Кафе в широкой изометрии. 12 заказов, чаевые за точность и итог дня. Около 50 секунд.'],
      ['frogsfillrush/v1.html?lang=en','v1 · держи FILL и отпусти в зелёной зоне; сок и картошка; две станции Juice и Fries растут до 3 уровня; 12 заказов, около 45 с; чек END OF DAY']]},
  {key:'frogscrowd', ico:'<img src="frogscrowd/icon.png" alt="" style="width:72px;height:72px;border-radius:16px;display:block;object-fit:cover">', name:'Feed the Crowd', col:'play', type:'99 голодных лягушек за забором → рулон зелени → башня банок → котёл супа', pv:'frogscrowd/preview.mp4', pp:'frogscrowd/preview.jpg', c:'#7cc65a',
@@ -745,24 +774,56 @@ function playHref(u){ return TOUCH ? u : 'view.html?p='+encodeURIComponent(u)+'&
 function showView(){
   document.body.classList.toggle('view-land',hubView==='land');
   const t=document.getElementById('vtogTxt'); if(t) t.textContent= hubView==='land' ? 'Горизонтально' : 'Вертикально';
-  g3.querySelectorAll('a.pitem').forEach(a=>{ const u=a.dataset.u; if(u) a.href=playHref(u); });
+  g3.querySelectorAll('a[data-u]').forEach(a=>{ const u=a.dataset.u; if(u) a.href=playHref(u); });
 }
 function toggleView(){ hubView= hubView==='land' ? 'port' : 'land'; try{ localStorage.setItem(VIEW_KEY,hubView); }catch(e){} showView(); }
-// колонка Playables: одна строка на playable, только последняя версия (вся история версий остаётся в m.v)
+// Ссылки на текущую и архивные версии используют один режим просмотра.
+function playableLink(link,url){
+  link.dataset.u=url;
+  link.href=playHref(url);
+}
+const versionNumber=entry=>Number(entry[1].match(/\bv(\d+)/i)?.[1]||0);
 function buildPlay(m){
-  const o=m.v[latestIdx(m.v)];
-  const mm=(''+o[1]).match(/\bv(\d+)/i);
+  const current=latestIdx(m.v), o=m.v[current];
+  const older=m.v.filter((_,i)=>i!==current).sort((a,b)=>versionNumber(b)-versionNumber(a));
   const note=(''+o[1]).replace(/^🆕\s*/,'').replace(/^v\d+\s*·\s*/i,'');
-  const a=document.createElement('a'); a.className='pitem'; a.href=playHref(o[0]); a.dataset.u=o[0]; a.dataset.key=m.key; a.style.setProperty('--c',m.c);
+  const card=document.createElement('div'); card.className='pitem'; card.dataset.key=m.key; card.style.setProperty('--c',m.c);
   const thumb=m.pv?`<video class="pv" src="${m.pv}"${m.pp?` poster="${m.pp}"`:''} autoplay muted loop playsinline preload="auto"></video>`
                   :`<div class="pv pv-ico">${m.ico}</div>`;
-  a.innerHTML=`${thumb}<div class="pbody"><div class="ptitle">${m.name}</div><div class="ptype">${m.type||''}</div>
-    <p class="pnote">${note}</p><div class="pfoot"><span class="pver">${mm?'v'+mm[1]:''}</span><span class="pright"><button class="pview" title="Вид: вертикально или боком (для всех playable)"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></button><span class="pplay">Играть ▶</span></span></div></div>`;
-  a.querySelector('.pview').onclick=e=>{ e.preventDefault(); e.stopPropagation(); toggleView(); };
-  const vid=a.querySelector('video');
+  const badge=older.length
+    ? '<button class="pver" type="button" aria-expanded="false"></button>'
+    : '<span class="pver"></span>';
+  card.innerHTML=`${thumb}<div class="pbody"><div class="ptitle">${m.name}</div><div class="ptype">${m.type||''}</div>
+    <p class="pnote">${note}</p><div class="pfoot">${badge}<span class="pright"><button class="pview" title="Вид: вертикально или боком (для всех playable)"><span class="vph"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="10.3" y1="18" x2="13.7" y2="18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span></button><a class="pplay">Играть ▶</a></span></div></div>`;
+  const play=card.querySelector('.pplay'), ver=card.querySelector('.pver');
+  ver.textContent='v'+versionNumber(o);
+  play.setAttribute('aria-label','Играть в '+m.name+' '+ver.textContent);
+  playableLink(play,o[0]);
+  card.querySelector('.pview').onclick=toggleView;
+  if(older.length){
+    const row=document.createElement('div');
+    row.className='phistory'; row.id='versions-'+m.key; row.hidden=true;
+    ver.title='Предыдущие версии';
+    ver.setAttribute('aria-label',m.name+' '+ver.textContent+', предыдущие версии');
+    ver.setAttribute('aria-controls',row.id);
+    for(const entry of older){
+      const link=document.createElement('a');
+      playableLink(link,entry[0]);
+      link.textContent='v'+versionNumber(entry);
+      link.title=entry[1];
+      link.setAttribute('aria-label',m.name+' '+link.textContent);
+      row.appendChild(link);
+    }
+    ver.onclick=()=>{
+      row.hidden=!row.hidden;
+      ver.setAttribute('aria-expanded',String(!row.hidden));
+    };
+    card.appendChild(row);
+  }
+  const vid=card.querySelector('video');
   if(vid){ vid.muted=true; const go=()=>vid.play().catch(()=>{}); go();
     vid.addEventListener('pause',()=>{ if(!document.hidden) setTimeout(go,400); }); }
-  g3.appendChild(a);
+  g3.appendChild(card);
 }
 function buildTile(m){
   if(m.col==='play') return buildPlay(m);
