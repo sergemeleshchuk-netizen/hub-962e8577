@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="build" content="v10B 2026-12-29">
+<meta charset="utf-8"><meta name="build" content="v10B 2026-12-30">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Frogs Kitchen: Feed the Crowd</title>
 <style>
@@ -1425,7 +1425,12 @@ window.FK = window.FK || {}; window.FK.CROWD_META = {"pot_back":{"w":460,"h":412
       if (dirty) { drawField(dirty); dirty = null; }
       if (!finale) infect(dt);
       regrow(); stepLoose(dt); stepCrush(dt); stepChute(dt); stepTub(dt); stepGate(dt); stepGuests(dt); stepTeam(player, dt); stepHelper(dt); stepWards(dt); stepMoney(dt); stepFly(dt); stepFx(dt); stepFinale(dt); camera(dt); guide(dt);
-      api.progress(Math.min(0.99, healed / BAL.CROWD));
+      api.progress(passed());
+    }
+    // the points of the analytics: PASS_25 the first coins in the hand (the first round is closed), PASS_50 the 2nd purchase, PASS_75 the 4th, SOLVED the win; any order of the purchases
+    function passed() {
+      var n = 0; for (var k in own) if (own[k]) n++;
+      return n >= 4 ? 0.75 : n >= 2 ? 0.5 : earned > 0 ? 0.25 : 0;
     }
     function regrow() {
       var n = 0;
